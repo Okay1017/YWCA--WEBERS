@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Submit Report</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="container">
+    <div class="card" style="max-width:900px;margin:auto">
+      <h3>New Report</h3>
+      <div class="small">Report transformer failure, cable theft, or other incidents</div>
+
+      <div style="margin-top:12px">
+        <label>Type</label>
+        <select id="type">
+          <option>Transformer failure</option>
+          <option>Cable theft</option>
+          <option>Power outage</option>
+          <option>Illegal connections</option>
+          <option>Other</option>
+        </select>
+
+        <label style="margin-top:8px">Title</label>
+        <input id="title" type="text">
+
+        <label style="margin-top:8px">Description</label>
+        <textarea id="description" rows="5"></textarea>
+
+        <label style="margin-top:8px">Location (address or GPS)</label>
+        <input id="location" type="text">
+
+        <label style="margin-top:8px">Photo (optional)</label>
+        <input id="photo" type="file" accept="image/*">
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button id="submitReport">Submit report</button>
+          <a href="dashboard.html" class="btn-ghost">Back to dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('submitReport').addEventListener('click', async ()=>{
+      const fileInput=document.getElementById('photo');
+      const file=fileInput.files[0];
+      const report={
+        type:document.getElementById('type').value,
+        title:document.getElementById('title').value.trim(),
+        description:document.getElementById('description').value.trim(),
+        location:document.getElementById('location').value.trim()
+      };
+      try{
+        await appClient.submitReport(report,file);
+        alert('Report submitted');
+        window.location.href='alerts.html';
+      }catch(e){alert(e.message)}
+    });
+  </script>
+</body>
+</html>

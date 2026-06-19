@@ -1,0 +1,72 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Alerts Archive</title><link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <div class="logo">GE</div>
+        <div>
+          <div class="h1">Alerts Archive</div>
+          <div class="small">All reports with timestamps</div>
+        </div>
+      </div>
+      <div><a href="dashboard.html" class="btn-ghost">Dashboard</a></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="filter" placeholder="Filter by type, location or status" style="flex:1;padding:10px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.03);color:var(--text)">
+        <button id="refresh">Refresh</button>
+      </div>
+
+      <table class="table" id="alertsTable">
+        <thead><tr><th>Time</th><th>Type</th><th>Title</th><th>Location</th><th>Status</th><th>Reporter</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    async function load(){
+      const rows=await appClient.getReports();
+      const tbody=document.querySelector('#alertsTable tbody');
+      tbody.innerHTML='';
+      rows.forEach(r=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`
+          <td>${new Date(r.createdAt).toLocaleString()}</td>
+          <td>${r.type}</td>
+          <td>${r.title}</td>
+          <td>${r.location}</td>
+          <td><span class="tag ${r.status==='verified'?'tag-verified':r.status==='critical'?'tag-critical':'tag-open'}">${r.status}</span></td>
+          <td>${r.reporterName || 'Anonymous'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    document.getElementById('refresh').addEventListener('click',load);
+    document.getElementById('filter').addEventListener('input',async (e)=>{
+      const q=e.target.value.toLowerCase();
+      const rows=await appClient.getReports();
+      const filtered=rows.filter(r=>[r.type,r.title,r.location,r.status,(r.reporterName||'')].join(' ').toLowerCase().includes(q));
+      const tbody=document.querySelector('#alertsTable tbody');
+      tbody.innerHTML='';
+      filtered.forEach(r=>{
+        const tr=document.createElement('tr');
+        tr.innerHTML=`
+          <td>${new Date(r.createdAt).toLocaleString()}</td>
+          <td>${r.type}</td>
+          <td>${r.title}</td>
+          <td>${r.location}</td>
+          <td><span class="tag ${r.status==='verified'?'tag-verified':r.status==='critical'?'tag-critical':'tag-open'}">${r.status}</span></td>
+          <td>${r.reporterName || 'Anonymous'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+    load();
+  </script>
+</body>
+</html>
